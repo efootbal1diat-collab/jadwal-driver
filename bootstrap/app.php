@@ -20,7 +20,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
         );
     })->create();
 
-if (getenv('VERCEL')) {
+if (! is_writable(__DIR__.'/../storage')) {
     $app->useStoragePath('/tmp/storage');
 }
 

@@ -9,16 +9,17 @@ class AutoMigrate
 {
     private static bool $ran = false;
 
-    /**
-     * Execute callback; if tables do not exist yet (fresh cloud DB),
-     * automatically run migrations + seeder once and retry.
-     */
     public static function run(callable $callback): mixed
     {
         try {
             return $callback();
         } catch (QueryException $e) {
-            if (! self::$ran && str_contains(strtolower($e->getMessage()), 'schedules')) {
+            $msg = strtolower($e->getMessage());
+            $isMissingTable = str_contains($msg, '42p01')
+                || str_contains($msg, 'does not exist')
+                || str_contains($msg, 'no such table');
+
+            if (! self::$ran && $isMissingTable) {
                 self::$ran = true;
                 Artisan::call('migrate', ['--force' => true]);
                 Artisan::call('db:seed', ['--force' => true]);
