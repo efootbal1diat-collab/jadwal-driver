@@ -1,17 +1,16 @@
 {
     "version": 2,
     "framework": null,
+    "installCommand": "echo 'Skip npm install'",
+    "buildCommand": "echo 'Skip npm build'",
+    "outputDirectory": "public",
     "functions": {
         "api/index.php": {
             "runtime": "vercel-php@0.7.4"
         }
     },
     "routes": [
-        { "src": "/css/(.*)", "dest": "/public/css/$1" },
-        { "src": "/icons/(.*)", "dest": "/public/icons/$1" },
-        { "src": "/manifest.json", "dest": "/public/manifest.json" },
-        { "src": "/sw.js", "dest": "/public/sw.js" },
-        { "src": "/favicon.ico", "dest": "/public/favicon.ico" },
+        { "handle": "filesystem" },
         { "src": "/(.*)", "dest": "/api/index.php" }
     ],
     "env": {
