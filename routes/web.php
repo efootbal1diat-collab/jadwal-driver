@@ -16,5 +16,7 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [ScheduleAdminController::class, 'index'])->name('index');
     Route::post('/schedules', [ScheduleAdminController::class, 'store'])->name('schedules.store');
     Route::delete('/schedules/{schedule}', [ScheduleAdminController::class, 'destroy'])->name('schedules.destroy');
+    Route::get('/account', [AuthController::class, 'editAccount'])->name('account');
+    Route::put('/account', [AuthController::class, 'updateAccount'])->name('account.update');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 });

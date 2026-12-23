@@ -79,4 +79,24 @@ class ScheduleFlowTest extends TestCase
         $deleteResponse->assertRedirect('/admin');
         $this->assertDatabaseCount('schedules', 0);
     }
+
+    public function test_admin_can_update_email_and_password(): void
+    {
+        $admin = User::factory()->create([
+            'email' => 'admin@jadwal.test',
+            'password' => bcrypt('admin123'),
+        ]);
+
+        $response = $this->actingAs($admin)->put('/admin/account', [
+            'email' => 'baru@jadwal.test',
+            'current_password' => 'admin123',
+            'new_password' => 'rahasia99',
+            'new_password_confirmation' => 'rahasia99',
+        ]);
+
+        $response->assertRedirect('/admin/account');
+        $admin->refresh();
+        $this->assertSame('baru@jadwal.test', $admin->email);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('rahasia99', $admin->password));
+    }
 }

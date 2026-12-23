@@ -7,7 +7,8 @@
     <div class="topbar-inner">
         <span class="brand">Admin</span>
         <div class="topbar-actions">
-            <a href="{{ route('home') }}" class="btn btn-ghost">Lihat Jadwal</a>
+            <a href="{{ route('home') }}" class="btn btn-ghost">Jadwal</a>
+            <a href="{{ route('admin.account') }}" class="btn btn-ghost">Akun</a>
             <form method="POST" action="{{ route('admin.logout') }}" style="margin:0;">
                 @csrf
                 <button type="submit" class="btn btn-ghost">Keluar</button>
