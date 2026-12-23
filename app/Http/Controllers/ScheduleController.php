@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Schedule;
+use App\Support\AutoMigrate;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,10 +17,10 @@ class ScheduleController extends Controller
     public function index(Request $request): View
     {
         $date = $this->parseDate($request->query('date'));
-        $schedules = Schedule::select(['id', 'schedule_date', 'label', 'created_at', 'updated_at'])
+        $schedules = AutoMigrate::run(fn () => Schedule::select(['id', 'schedule_date', 'label', 'created_at', 'updated_at'])
             ->whereDate('schedule_date', $date->toDateString())
             ->latest()
-            ->get();
+            ->get());
 
         $signature = $this->makeSignature($schedules);
 
@@ -36,10 +37,10 @@ class ScheduleController extends Controller
     public function feed(Request $request): JsonResponse
     {
         $date = $this->parseDate($request->query('date'));
-        $schedules = Schedule::select(['id', 'schedule_date', 'label', 'created_at', 'updated_at'])
+        $schedules = AutoMigrate::run(fn () => Schedule::select(['id', 'schedule_date', 'label', 'created_at', 'updated_at'])
             ->whereDate('schedule_date', $date->toDateString())
             ->latest()
-            ->get();
+            ->get());
 
         return response()->json([
             'date' => $date->toDateString(),

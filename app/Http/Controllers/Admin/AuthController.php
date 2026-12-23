@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\AutoMigrate;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,6 +13,8 @@ class AuthController extends Controller
 {
     public function showLogin(): View|RedirectResponse
     {
+        AutoMigrate::ensureUsersTable();
+
         if (Auth::check()) {
             return redirect()->route('admin.index');
         }
