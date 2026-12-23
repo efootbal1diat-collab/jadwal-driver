@@ -63,7 +63,7 @@ class ScheduleFlowTest extends TestCase
         $homeResponse->assertSee('Shift Pagi');
 
         // Real-time JSON feed returns the item without leaking image_data
-        $feedResponse = $this->getJson('/api/schedules?date=' . $today);
+        $feedResponse = $this->getJson('/feed/schedules?date=' . $today);
         $feedResponse->assertStatus(200)
             ->assertJsonPath('count', 1)
             ->assertJsonPath('items.0.label', 'Shift Pagi')
