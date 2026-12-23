@@ -109,17 +109,75 @@
     const input = document.getElementById('imageInput');
     const preview = document.getElementById('previewImg');
     const text = document.getElementById('fileNameText');
+    const form = input.closest('form');
+    const submitBtn = form.querySelector('button[type="submit"]');
 
-    input.addEventListener('change', (e) => {
+    function compressImage(file) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            img.onload = () => {
+                URL.revokeObjectURL(url);
+                const maxW = 1400;
+                const maxH = 2000;
+                const scale = Math.min(1, maxW / img.width, maxH / img.height);
+                const w = Math.max(1, Math.round(img.width * scale));
+                const h = Math.max(1, Math.round(img.height * scale));
+
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+
+                const qualities = [0.74, 0.60, 0.48];
+                const tryQuality = (idx) => {
+                    canvas.toBlob((blob) => {
+                        if (!blob) return resolve(file);
+                        if (blob.size <= 250000 || idx === qualities.length - 1) {
+                            const baseName = file.name.replace(/\.[^.]+$/, '') || 'jadwal';
+                            resolve(new File([blob], baseName + '.jpg', { type: 'image/jpeg' }));
+                        } else {
+                            tryQuality(idx + 1);
+                        }
+                    }, 'image/jpeg', qualities[idx]);
+                };
+                tryQuality(0);
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(url);
+                resolve(file);
+            };
+            img.src = url;
+        });
+    }
+
+    input.addEventListener('change', async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        text.textContent = file.name;
+
+        text.textContent = 'Mengompres gambar...';
+        submitBtn.disabled = true;
+
+        const compressed = await compressImage(file);
+        try {
+            const dt = new DataTransfer();
+            dt.items.add(compressed);
+            input.files = dt.files;
+        } catch (_) {}
+
+        const kb = Math.max(1, Math.round(compressed.size / 1024));
+        text.textContent = `${compressed.name} (${kb} KB)`;
+        submitBtn.disabled = false;
+
         const reader = new FileReader();
         reader.onload = (ev) => {
             preview.src = ev.target.result;
             preview.classList.add('show');
         };
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(compressed);
     });
 })();
 </script>

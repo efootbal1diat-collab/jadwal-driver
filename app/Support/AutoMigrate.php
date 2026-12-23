@@ -2,8 +2,11 @@
 
 namespace App\Support;
 
+use App\Models\User;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 
 class AutoMigrate
 {
@@ -20,9 +23,7 @@ class AutoMigrate
                 || str_contains($msg, 'no such table');
 
             if (! self::$ran && $isMissingTable) {
-                self::$ran = true;
-                Artisan::call('migrate', ['--force' => true]);
-                Artisan::call('db:seed', ['--force' => true]);
+                self::ensureSchema();
 
                 return $callback();
             }
@@ -38,11 +39,51 @@ class AutoMigrate
         }
 
         try {
-            \App\Models\User::query()->limit(1)->exists();
+            User::query()->limit(1)->exists();
         } catch (QueryException) {
-            self::$ran = true;
-            Artisan::call('migrate', ['--force' => true]);
-            Artisan::call('db:seed', ['--force' => true]);
+            self::ensureSchema();
         }
+    }
+
+    public static function ensureSchema(): void
+    {
+        if (self::$ran) {
+            return;
+        }
+        self::$ran = true;
+
+        if (! Schema::hasTable('users')) {
+            Schema::create('users', function (Blueprint $table) {
+                $table->id();
+                $table->string('name');
+                $table->string('email')->unique();
+                $table->timestamp('email_verified_at')->nullable();
+                $table->string('password');
+                $table->rememberToken();
+                $table->timestamps();
+            });
+        }
+
+        if (! Schema::hasTable('schedules')) {
+            Schema::create('schedules', function (Blueprint $table) {
+                $table->id();
+                $table->date('schedule_date')->index();
+                $table->string('image_path')->nullable();
+                $table->longText('image_data')->nullable();
+                $table->string('image_mime', 50)->nullable();
+                $table->unsignedInteger('image_size')->nullable();
+                $table->string('label', 120)->nullable();
+                $table->foreignId('uploaded_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->timestamps();
+            });
+        }
+
+        User::updateOrCreate(
+            ['email' => env('ADMIN_EMAIL', 'admin@jadwal.test')],
+            [
+                'name' => 'Admin',
+                'password' => Hash::make(env('ADMIN_PASSWORD', 'admin123')),
+            ]
+        );
     }
 }

@@ -15,19 +15,6 @@ $app = Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (\Throwable $e, Request $request) {
-            if ($request->query('_diag') === '1') {
-                return response(
-                    $e::class.': '.$e->getMessage().' @ '.basename($e->getFile()).':'.$e->getLine()
-                    ."\npdo_pgsql=".(extension_loaded('pdo_pgsql') ? '1' : '0')
-                    .' gd='.(extension_loaded('gd') ? '1' : '0')
-                    .' storage_writable='.(is_writable(__DIR__.'/../storage') ? '1' : '0'),
-                    500,
-                    ['Content-Type' => 'text/plain']
-                );
-            }
-        });
-
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*'),
         );
